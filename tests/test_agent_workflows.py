@@ -110,3 +110,15 @@ def test_effectiveness_is_weekly_and_keeps_merge_and_deploy_out_of_scope() -> No
         if "collect_pipeline_context.py" in step.get("run", "")
     )
     assert collector["env"]["AGENT_HISTORY_MODE"] == "outcomes"
+
+
+def test_pipeline_optimizer_falls_back_when_ollama_startup_fails() -> None:
+    workflow = yaml.load(
+        (WORKFLOW_DIR / "agent-pipeline-analysis.yml").read_text(encoding="utf-8"),
+        Loader=yaml.BaseLoader,
+    )
+    steps = _steps(workflow["jobs"]["pipeline-optimizer-agent"])
+    startup = next(step for step in steps if step.get("id") == "ollama")
+    assert startup["continue-on-error"] == "true"
+    run = next(step for step in steps if "--agent pipeline_optimizer" in step.get("run", ""))
+    assert run["env"]["LLM_API_KEY"] == "${{ steps.ollama.outcome == 'success' && 'ollama' || '' }}"

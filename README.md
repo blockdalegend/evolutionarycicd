@@ -157,6 +157,11 @@ downloaded through the GitHub API as bounded data and parsed without executing
 their contents. Missing or expired artifacts reduce the available sample;
 they are not interpreted as success.
 
+The pipeline optimizer uses deterministic recommendations if its optional local
+Ollama model cannot start. The checked-in `data/pipeline_history.json` is seeded
+demo history, not a record of actual GitHub Actions runs; validate its findings
+against real workflow logs before changing the pipeline.
+
 ## Repository layout
 
 `agents/` contains the shared `BaseAgent`, ten specialists, and orchestrator.
