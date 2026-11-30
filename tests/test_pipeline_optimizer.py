@@ -43,6 +43,25 @@ def test_pipeline_optimizer_provides_recommended_fixes() -> None:
     assert any("deterministic fixture" in item["recommended_fix"] for item in fixes)
 
 
+def test_pipeline_optimizer_uses_deterministic_analysis_without_llm(monkeypatch) -> None:
+    monkeypatch.setenv("LLM_API_KEY", "")
+    runs = [
+        {
+            "workflow": "ci.yml",
+            "status": "failure",
+            "failed_stage": "dependency_install",
+            "failure_reason": "dependency:requests_registry_timeout",
+        }
+        for _ in range(2)
+    ]
+
+    decision = PipelineOptimizerAgent().reason(AgentContext(pipeline_history=runs), {"runs": runs})
+
+    assert decision.action == "recommend_pipeline_improvements"
+    assert decision.requires_approval
+    assert decision.arguments["recommended_fixes"]
+
+
 def test_pipeline_optimizer_rejects_generic_llm_reason(monkeypatch) -> None:
     monkeypatch.setattr(
         LLMClient,
